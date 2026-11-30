@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare fixed and solar-aware irrigation schedules on a simulated Indian agricultural feeder.">
+  <meta name="theme-color" content="#14291e">
+  <title>SuryaSetu | Solar irrigation planner</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./model.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a href="#planner" class="brand"><span class="sun-mark" aria-hidden="true">☀</span> SuryaSetu</a>
+      <nav aria-label="Page sections"><a href="#planner">Planner</a><a href="#schedule">Schedule</a><a href="#method">Model</a></nav>
+      <span class="edition">BUILD 2036 <span> / </span> INDIA</span>
+    </div>
+  </header>
+  <main id="planner" class="frame">
+    <section class="intro" aria-labelledby="title">
+      <div><p class="eyebrow">CLIMATE &amp; CLEAN ENERGY</p><h1 id="title">Irrigate when the sun is up.</h1><p class="lede">Plan pump run times around local solar output while staying within feeder limits and a daily water budget.</p></div>
+      <div class="location"><span class="location-icon" aria-hidden="true">⌖</span><div><strong>Indore district, Madhya Pradesh</strong><small>Illustrative feeder · Simulated data</small></div></div>
+    </section>
+
+    <div class="workspace">
+      <aside class="panel controls" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Scenario controls</h2>
+        <p class="muted">Choose a preset or adjust the inputs.</p>
+        <div class="presets" id="presets" aria-label="Scenario presets"></div>
+        <div class="controls-inner">
+          <h3>Cloud cover</h3>
+          <div class="range"><label for="morning">Morning</label><output id="morning-value" for="morning"></output><input type="range" id="morning" min="0" max="100" step="1"></div>
+          <div class="range"><label for="midday">Midday</label><output id="midday-value" for="midday"></output><input type="range" id="midday" min="0" max="100" step="1"></div>
+          <div class="range"><label for="evening">Afternoon</label><output id="evening-value" for="evening"></output><input type="range" id="evening" min="0" max="100" step="1"></div>
+        </div>
+        <div class="limits">
+          <label for="limit">Feeder limit</label><select id="limit"><option value="30">30 kW</option><option value="60">60 kW</option><option value="90">90 kW</option><option value="120">120 kW</option></select>
+          <div class="range"><label for="water">Daily water cap</label><output id="water-value" for="water"></output><input type="range" id="water" min="0" max="720" step="48" aria-describedby="water-help"></div>
+          <p class="hint" id="water-help">One pump-group hour uses 48 m³.</p>
+        </div>
+      </aside>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="section-title"><div><h2 id="results-title">Feeder outlook</h2><p class="muted" id="scenario-summary"></p></div><button type="button" class="export" id="export">Download CSV</button></div>
+        <div class="metrics" id="metrics" aria-live="polite"></div>
+        <div class="panel chart-panel">
+          <div class="chart-head"><div><h3>Solar and pump load</h3><p class="muted">Average power by hour · IST</p></div><div class="chart-switch" aria-label="Schedule shown on chart"><button type="button" data-mode="optimized" aria-pressed="true">Solar-aware</button><button type="button" data-mode="fixed" aria-pressed="false">Fixed</button></div></div>
+          <div class="legend"><span><i class="solar-key"></i> Forecast solar</span><span><i class="used-key"></i> Solar used</span><span><i class="grid-key"></i> Grid import</span></div>
+          <canvas id="power-chart" aria-label="Hourly forecast and pump load chart. Exact values are available in the hourly data table." role="img"></canvas>
+          <details><summary>View hourly power data</summary><div class="table-wrap" id="hourly-data"></div></details>
+        </div>
+        <p id="outcome" class="outcome" role="status"></p>
+      </section>
+    </div>
+
+    <section class="panel lower" id="schedule" aria-labelledby="schedule-title">
+      <div class="section-title"><div><h2 id="schedule-title">Pump-group schedule</h2><p class="muted">Compare assigned run hours with each group's irrigation request.</p></div></div>
+      <div class="table-wrap" id="schedule-data"></div>
+    </section>
+
+    <section class="panel lower" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How the planner works</h2>
+      <div class="method-grid">
+        <div><h3>Forecast solar power</h3><p>A weighted k-nearest-neighbor model uses morning, midday and afternoon cloud cover. It trained on 400 synthetic days. Average hourly error on 80 held-out synthetic days was <strong id="error"></strong>.</p></div>
+        <div><h3>Allocate water and power</h3><p>The planner allocates 48 m³ blocks in turns, then searches feasible schedules. It maximizes irrigation delivered, balances shortages, and minimizes grid imports in that order.</p></div>
+        <div><h3>Validate on a feeder</h3><p>A pilot would use measured solar, pump flow and feeder limits. An operator would confirm schedules before sharing them with farmers.</p><a href="https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1678286&amp;lang=2&amp;reg=48" target="_blank" rel="noopener noreferrer">PM-KUSUM feeder-solarisation context</a></div>
+      </div>
+    </section>
+    <footer>SuryaSetu · BUILD 2036 prototype</footer>
+  </main>
+</body>
+</html>
